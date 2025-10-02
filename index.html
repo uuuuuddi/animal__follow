@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>동물 운동 따라하기 — GIF 버전</title>
+  <style>
+    body { font-family: 'Noto Sans KR', sans-serif; margin: 0; background: #f5f7fb; }
+    .app { max-width: 800px; margin: auto; padding: 20px; }
+    .stage { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); text-align: center; }
+    .gif-wrap { width: 100%; height: 360px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 12px; background: #eef2ff; }
+    iframe { border: none; width: 100%; height: 100%; }
+    .prompt { font-size: 20px; font-weight: 600; margin-top: 12px; }
+    .controls { margin-top: 16px; display: flex; gap: 8px; justify-content: center; }
+    button { padding: 10px 14px; border-radius: 10px; border: none; cursor: pointer; font-weight: 600; }
+    button.primary { background: #2b6cb0; color: #fff; }
+    button.secondary { background: #e6eefc; color: #2b6cb0; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>🐾 동물 운동 따라하기 (GIF 버전)</h1>
+    <div class="stage">
+      <div class="gif-wrap" id="gifWrap">
+        <div style="font-size:100px">🐾</div>
+      </div>
+      <div id="prompt" class="prompt">시작 버튼을 눌러주세요!</div>
+      <div class="controls">
+        <button id="startBtn" class="primary">시작</button>
+        <button id="nextBtn" class="secondary" style="display:none">다음 ➡</button>
+        <button id="ttsBtn" class="secondary" style="display:none">음성 안내 🔊</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ANIMALS = [
+      {name:'Rabbit', korean:'토끼', keyword:'rabbit jump'},
+      {name:'Frog', korean:'개구리', keyword:'frog jump'},
+      {name:'Elephant', korean:'코끼리', keyword:'elephant walk'},
+      {name:'Dog', korean:'강아지', keyword:'dog run'},
+      {name:'Cat', korean:'고양이', keyword:'cat stretch'},
+      {name:'Bear', korean:'곰', keyword:'bear walk'},
+      {name:'Monkey', korean:'원숭이', keyword:'monkey swing'},
+      {name:'Penguin', korean:'펭귄', keyword:'penguin walk'}
+    ];
+
+    const startBtn = document.getElementById('startBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const ttsBtn = document.getElementById('ttsBtn');
+    const gifWrap = document.getElementById('gifWrap');
+    const promptEl = document.getElementById('prompt');
+
+    let current = null;
+
+    startBtn.addEventListener('click', ()=>{
+      startBtn.style.display = 'none';
+      nextBtn.style.display = 'inline-block';
+      ttsBtn.style.display = 'inline-block';
+      showNext();
+    });
+
+    nextBtn.addEventListener('click', ()=>{
+      showNext();
+    });
+
+    ttsBtn.addEventListener('click', ()=>{
+      if(current) speak(current.prompt);
+    });
+
+    function pickAnimal(){
+      return ANIMALS[Math.floor(Math.random()*ANIMALS.length)];
+    }
+
+    async function showNext(){
+      const animal = pickAnimal();
+      const promptText = `${animal.korean}처럼 움직여 보세요!`;
+      current = {animal, prompt: promptText};
+
+      // Giphy embed (랜덤 검색 GIF)
+      const search = animal.keyword.replace(/\s+/g,'+');
+      const url = `https://giphy.com/embed/`;
+
+      // Giphy는 key 없이 랜덤 호출 불가 → 대신 keyword 기반 embed 예시 GIF ID를 배열로 두고 무작위 선택
+      const sampleIds = {
+        'rabbit jump': ['3o6ZtaO9BZHcOjmErm'],
+        'frog jump': ['26xBukhTqz9p9sUCk'],
+        'elephant walk': ['3o7abKhOpu0NwenH3O'],
+        'dog run': ['xT9IgG50Fb7Mi0prBC'],
+        'cat stretch': ['13CoXDiaCcCoyk'],
+        'bear walk': ['3o6ZtpxSZbQRRnwCKQ'],
+        'monkey swing': ['l0MYEWpv7Ue0RFVaE'],
+        'penguin walk': ['xT9IgIc0lryrxvqVGM']
+      };
+
+      const ids = sampleIds[animal.keyword] || ['3o6ZtaO9BZHcOjmErm'];
+      const id = ids[Math.floor(Math.random()*ids.length)];
+      gifWrap.innerHTML = `<iframe src="https://giphy.com/embed/${id}" allowfullscreen></iframe>`;
+
+      promptEl.textContent = promptText;
+      speak(promptText + ' 시작!');
+    }
+
+    function speak(text){
+      if(!('speechSynthesis' in window)) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR';
+      speechSynthesis.speak(u);
+    }
+  </script>
+</body>
+</html>
